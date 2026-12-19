@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>New Tab</title>
+<style>
+:root{--bg:#0b0d12;--bg2:#171229;--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.12);--text:#f3f4f8;--dim:#9aa0b4;--a1:#ec4899;--a2:#8b5cf6}
+body.light{--bg:#f6f7fb;--bg2:#ece8fb;--card:rgba(255,255,255,.85);--line:rgba(0,0,0,.08);--text:#161826;--dim:#6b7186}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{min-height:100vh;color:var(--text);font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+background:radial-gradient(900px 520px at 10% -10%,rgba(236,72,153,.30),transparent 60%),radial-gradient(800px 520px at 100% 0,rgba(139,92,246,.30),transparent 60%),linear-gradient(180deg,var(--bg),var(--bg2));
+display:flex;flex-direction:column;align-items:center;padding:54px 20px 40px}
+.brand{font-size:34px;font-weight:800;letter-spacing:.22em;padding-left:.22em;background:linear-gradient(90deg,var(--a1),var(--a2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{color:var(--dim);font-size:12px;letter-spacing:.18em;text-transform:uppercase;margin-top:6px}
+.time{font-size:58px;font-weight:300;margin-top:30px;letter-spacing:-1px}
+.greet{color:var(--dim);margin-top:2px;font-size:15px}
+form{width:100%;max-width:560px;margin-top:26px}
+.search{display:flex;align-items:center;gap:10px;padding:0 18px;height:54px;border-radius:28px;background:var(--card);border:1px solid var(--line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.search input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--text);font-size:16px}
+.search svg{width:20px;height:20px;fill:var(--dim);flex:none}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px 8px;width:100%;max-width:560px;margin-top:34px}
+.tile{display:flex;flex-direction:column;align-items:center;text-decoration:none;color:var(--text);font-size:12px}
+.ico{position:relative;width:56px;height:56px;border-radius:18px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;margin-bottom:8px;overflow:hidden;color:var(--a1)}
+.ico img{position:absolute;width:30px;height:30px;border-radius:6px}
+.foot{margin-top:auto;padding-top:36px;color:var(--dim);font-size:12px}
+</style>
+</head>
+<body>
+<div class="brand">KAJAL &#128157;</div>
+<div class="tag">Private &middot; Multi-Session Browser</div>
+<div class="time" id="time"></div>
+<div class="greet" id="greet"></div>
+<form id="f" autocomplete="off">
+  <div class="search">
+    <svg viewBox="0 0 24 24"><path d="M15.5,14h-0.79l-0.28,-0.27C15.41,12.59 16,11.11 16,9.5 16,5.91 13.09,3 9.5,3S3,5.91 3,9.5 5.91,16 9.5,16c1.61,0 3.09,-0.59 4.23,-1.57l0.27,0.28v0.79l5,4.99L20.49,19l-4.99,-5zM9.5,14C7.01,14 5,11.99 5,9.5S7.01,5 9.5,5 14,7.01 14,9.5 11.99,14 9.5,14z"/></svg>
+    <input id="q" type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false">
+  </div>
+</form>
+<div class="grid" id="grid"></div>
+<div class="foot">Every tab keeps its own login</div>
+<script>
+(function(){
+  var h=(location.hash||'#dark|0').slice(1).split('|');
+  document.body.className=(h[0]==='light')?'light':'dark';
+  var E=["https://www.google.com/search?q=","https://duckduckgo.com/?q=","https://www.bing.com/search?q=","https://search.brave.com/search?q="];
+  var N=["Google","DuckDuckGo","Bing","Brave"];
+  var ei=parseInt(h[1]||'0',10); if(isNaN(ei)||ei<0||ei>=E.length){ei=0;}
+  var q=document.getElementById('q');
+  q.placeholder='Search '+N[ei]+' or enter address';
+  document.getElementById('f').addEventListener('submit',function(e){
+    e.preventDefault();
+    var v=q.value.trim(); if(!v){return;}
+    if(/^https?:\/\//i.test(v)){location.href=v;}
+    else if(v.indexOf(' ')<0&&/\.[a-z]{2,}/i.test(v)){location.href='https://'+v;}
+    else{location.href=E[ei]+encodeURIComponent(v);}
+  });
+  function tick(){
+    var d=new Date(),hr=d.getHours(),mn=d.getMinutes();
+    document.getElementById('time').textContent=(hr<10?'0':'')+hr+':'+(mn<10?'0':'')+mn;
+    var g=hr<5?'Good night':hr<12?'Good morning':hr<17?'Good afternoon':hr<21?'Good evening':'Good night';
+    document.getElementById('greet').textContent=g+' \u00b7 '+d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
+  }
+  tick(); setInterval(tick,20000);
+  var S=[["ChatGPT","chatgpt.com"],["Gmail","mail.google.com"],["YouTube","youtube.com"],["Google","google.com"],["GitHub","github.com"],["WhatsApp","web.whatsapp.com"],["Maps","maps.google.com"],["Wikipedia","wikipedia.org"]];
+  var grid=document.getElementById('grid');
+  S.forEach(function(s){
+    var a=document.createElement('a'); a.className='tile'; a.href='https://'+s[1];
+    var ico=document.createElement('div'); ico.className='ico';
+    var sp=document.createElement('span'); sp.textContent=s[0].charAt(0);
+    var im=document.createElement('img'); im.alt='';
+    im.onload=function(){sp.style.display='none';};
+    im.onerror=function(){im.style.display='none';};
+    im.src='https://www.google.com/s2/favicons?sz=64&domain='+s[1];
+    ico.appendChild(sp); ico.appendChild(im);
+    var t=document.createElement('div'); t.textContent=s[0];
+    a.appendChild(ico); a.appendChild(t); grid.appendChild(a);
+  });
+})();
+</script>
+</body>
+</html>
